@@ -1,0 +1,93 @@
+{
+  "name": "clear_x",
+  "version": "1.0.0",
+  "description": "Traitement et validation de fichiers Excel par intervenant",
+  "license": "ISC",
+  "author": {
+    "name": "Aina84",
+    "email": "johnsamuelaina84@gmail.com"
+  },
+  "type": "commonjs",
+  "main": "src/main/index.js",
+  "homepage": ".",
+  "scripts": {
+    "start": "electron . --no-sandbox --disable-gpu",
+    "build:linux": "electron-builder --linux",
+    "build:win": "electron-builder --win",
+    "build:all": "electron-builder --linux --win"
+  },
+  "build": {
+    "appId": "com.aina84.clearx",
+    "productName": "ClearX",
+    "icon": "assets/clearX_logo.png",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      ".env",
+      "assets/",
+      "node_modules/**/*",
+      "!node_modules/**/test/**",
+      "!node_modules/**/*.md",
+      "!**/.git/**",
+      "!sde-error.txt",
+      "!Données_Test_Logiciel.xlsx",
+      "!dist/**"
+    ],
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility",
+      "description": "Traitement et validation de fichiers Excel par intervenant"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    }
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "fs-extra": "^11.3.4"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "electron": "^41.1.0",
+    "electron-builder": "^26.8.1"
+  }
+}

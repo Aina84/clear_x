@@ -1,0 +1,12 @@
+SDE ERROR: 
+Process was trapped over int 3, if you are using int 3
+to mark start/stop condition then you need to specify
+the -skip-int3 knob when not using the controller,
+or to specify -raise-int3 to raise breakpoint exception.
+Use -print-exception-details to get more details.
+
+exception info: thread index = 0,context change reason = 0,exception code = 5
+Backtrace:
+==========
+.text+0x000011d25 at /home/aina84/devy/stage/node_modules/electron/dist/electron+0x006eda765 
+

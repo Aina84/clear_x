@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ClearX — Traitement et validation de fichiers Excel par intervenant">
+  <title>ClearX — Traitement Excel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Titlebar custom ───────────────────────────────────────────────── -->
+  <div id="titlebar">
+    <div class="titlebar-left">
+      <button id="btn-sidebar-toggle" data-i18n-title="sidebar.toggle">☰</button>
+      <div class="titlebar-brand">
+        <div class="brand-logo">CX</div>
+        <span class="brand-name">Clear<span>X</span></span>
+      </div>
+    </div>
+    <div class="titlebar-controls">
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="fr" title="Français">🇫🇷FR</button>
+        <button class="lang-btn"        data-lang="en" title="English">🇺🇸ENG</button>
+        <button class="lang-btn"        data-lang="mg" title="Malagasy">🇲🇬MG</button>
+      </div>
+      <button class="ctrl-btn theme-toggle" id="btn-theme-toggle" title="Mode clair">🌙</button>
+      <button class="ctrl-btn settings" id="btn-settings" data-i18n-title="titlebar.settings">⚙️</button>
+      <button class="ctrl-btn close"    id="btn-close"    data-i18n-title="titlebar.close"></button>
+      <button class="ctrl-btn minimize" id="btn-minimize" data-i18n-title="titlebar.minimize"></button>
+      <button class="ctrl-btn maximize" id="btn-maximize" data-i18n-title="titlebar.maximize"></button>
+    </div>
+  </div>
+
+  <!-- ── Body (sidebar + contenu) ──────────────────────────────────────── -->
+  <div class="app-body">
+
+  <!-- ── Sidebar historique ──────────────────────────────────────────── -->
+  <div id="sidebar" class="opened">
+    <div class="sidebar-header">
+      <h3 class="sidebar-title" data-i18n="sidebar.history">Historique</h3>
+    </div>
+    <div class="sidebar-search">
+      <input type="text" id="sidebar-search" placeholder="Rechercher..." />
+    </div>
+    <div id="sidebar-list" class="sidebar-list">
+      <div class="sidebar-empty" data-i18n="sidebar.empty">Aucun traitement</div>
+    </div>
+    <div class="sidebar-footer">
+      <button id="btn-sidebar-clear" class="sidebar-clear-btn" data-i18n="sidebar.clear">Effacer</button>
+    </div>
+  </div>
+
+  <!-- ── Contenu principal ─────────────────────────────────────────────── -->
+  <div id="main-content">
+
+    <!-- Section Paramètres (cachée par défaut) -->
+    <div id="settings-section" class="content-section">
+      <div class="page-header">
+        <h1 class="page-title" data-i18n="settings.title">Configuration des critères</h1>
+        <p class="page-subtitle" data-i18n="settings.subtitle">Définissez les règles de validation pour vos fichiers Excel</p>
+      </div>
+
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-tab="criteria">Critères</button>
+        <button class="settings-tab" data-tab="templates" data-i18n="template.tab">Modèles</button>
+      </div>
+
+      <!-- Tab: Critères -->
+      <div id="settings-tab-criteria" class="settings-card settings-tab-content visible">
+        <div class="settings-group">
+          <label data-i18n="settings.delayCol.label">Colonne du Délai/Durée (Nom exact dans l'entête)</label>
+          <input type="text" id="setting-delay-col" data-i18n-placeholder="settings.delayCol.placeholder" placeholder="Ex: Durée ou Durée réelle">
+        </div>
+
+        <div class="settings-group">
+          <label data-i18n="settings.rules.label">Critères de validation (JSON)</label>
+          <textarea id="setting-rules" rows="14" data-i18n-placeholder="settings.rules.placeholder" placeholder='{
+  "conditional": [
+    { "if": { "col": "action", "val": "Pause" }, "then": { "col": "etat", "val": "Non facturable" } },
+    { "if": { "col": "action", "val": "Production" }, "then": { "col": "etat", "val": "Facturable" } }
+  ],
+  "categories": {
+    "VD": "Production",
+    "SF": "Production",
+    "Doc": "Production",
+    "Réunion": "Reunion"
+  },
+  "summaries": [
+    { "label": "Total Production", "cats": ["Production"], "state": "Facturable" },
+    { "label": "Total Reunion", "cats": ["Reunion"], "state": "Facturable" }
+  ]
+}'></textarea>
+          <p class="help-text" data-i18n-html="settings.rules.help"></p>
+        </div>
+
+        <div class="settings-actions">
+          <button class="btn-action primary" id="btn-save-settings" data-i18n="settings.save">Enregistrer</button>
+          <button class="btn-action secondary" id="btn-back-main" data-i18n="settings.back">Retour</button>
+        </div>
+      </div>
+
+      <!-- Tab: Modèles -->
+      <div id="settings-tab-templates" class="settings-card settings-tab-content">
+        <select id="template-select" class="template-select">
+          <option value="__default__" data-i18n="template.default">Par défaut</option>
+        </select>
+
+        <div id="template-list" class="template-list" data-i18n="template.empty">Aucun modèle créé</div>
+
+        <div class="settings-actions">
+          <button class="btn-action primary" id="btn-template-new" data-i18n="template.new">Nouveau modèle</button>
+          <button class="btn-action secondary" id="btn-back-main2" data-i18n="settings.back">Retour</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Modèle -->
+    <div id="template-modal" class="modal-overlay">
+      <div class="modal-content" style="max-width:800px">
+        <div class="modal-header">
+          <div class="modal-title-wrapper">
+            <span class="modal-header-icon">📋</span>
+            <h2 class="modal-title" id="template-modal-title">Nouveau modèle</h2>
+          </div>
+          <button id="btn-template-modal-close" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="template-form">
+            <div class="settings-group">
+              <label data-i18n="template.name">Nom du modèle</label>
+              <input type="text" id="template-form-name" placeholder="Ex: Suivi standard" />
+            </div>
+
+            <div class="settings-group">
+              <label data-i18n="template.columns">Colonnes</label>
+              <table class="cols-table" id="cols-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="template.colLabel">Libellé</th>
+                    <th data-i18n="template.colIndex">Index</th>
+                    <th data-i18n="template.colType">Type</th>
+                    <th data-i18n="template.colValues">Valeurs (si liste)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="cols-tbody"></tbody>
+              </table>
+              <button class="btn-action secondary" id="btn-template-add-col" data-i18n="template.addCol" style="margin-top:8px;">+ Ajouter une colonne</button>
+            </div>
+
+            <div class="settings-group">
+              <label data-i18n="template.rules">Règles de validation (JSON)</label>
+              <textarea id="template-form-rules" rows="8" placeholder='{"conditional":[...],"categories":{...},"summaries":[...]}'></textarea>
+            </div>
+
+            <div class="settings-group">
+              <label data-i18n="settings.delayCol.label">Colonne du Délai/Durée (Nom exact dans l'entête)</label>
+              <input type="text" id="template-form-delay" placeholder="Ex: Délai" />
+            </div>
+
+            <div class="template-form-actions">
+              <button class="btn-action primary" id="btn-template-form-save" data-i18n="template.save">Enregistrer le modèle</button>
+              <button class="btn-action secondary" id="btn-template-form-download" data-i18n="template.download">Télécharger le fichier vierge</button>
+              <button class="btn-action reset" id="btn-template-form-cancel" data-i18n="template.cancel">Annuler</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Traitement -->
+    <div id="process-section" class="content-section visible">
+      <!-- En-tête -->
+      <div class="page-header">
+        <h1 class="page-title" data-i18n="process.title">Traitement de données Excel</h1>
+      <p class="page-subtitle" data-i18n="process.subtitle">
+        Importez un fichier Excel · Validation automatique · Export par intervenant
+      </p>
+    </div>
+
+    <!-- Zone de dépôt -->
+    <div id="drop-zone" tabindex="0" role="button" data-i18n-aria-label="dropzone.ariaLabel" aria-label="Zone de dépôt de fichier Excel">
+      <div class="drop-icon">📊</div>
+      <p class="drop-title" data-i18n="dropzone.title">Déposez votre fichier Excel ici</p>
+      <p class="drop-subtitle" data-i18n="dropzone.subtitle">
+        Formats acceptés : .xlsx — ou cliquez pour parcourir
+      </p>
+      <button class="btn-browse" id="btn-browse" type="button" data-i18n="dropzone.browse">
+        Choisir un fichier
+      </button>
+
+      <!-- Info fichier sélectionné -->
+      <div id="file-info">
+        <span class="file-info-name" id="file-name">—</span>
+        <span class="file-info-size" id="file-size"></span>
+        <button class="file-info-clear" id="btn-clear-file" data-i18n-title="fileinfo.clear" title="Retirer le fichier">✕</button>
+      </div>
+    </div>
+
+    <!-- Input file caché -->
+    <input type="file" id="file-input" accept=".xlsx,.xls" aria-hidden="true" multiple>
+
+    <!-- Bouton Traiter -->
+    <button id="btn-process" type="button" disabled data-i18n="btn.process">
+      ⚡ Traiter
+    </button>
+
+    <!-- Barre de progression -->
+    <div id="progress-section" role="status" aria-live="polite">
+      <div class="progress-label">
+        <span id="progress-text" data-i18n="progress.reading">Traitement en cours…</span>
+        <span id="progress-pct"></span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill indeterminate" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Erreur -->
+    <div id="error-section" role="alert">
+      <span class="error-icon">⚠️</span>
+      <div class="error-content">
+        <div class="error-title" data-i18n="error.title">Erreur lors du traitement</div>
+        <div class="error-message" id="error-message"></div>
+      </div>
+    </div>
+
+    <!-- Modale de Résultats -->
+    <div id="modal-overlay" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title-wrapper">
+            <span class="modal-header-icon">📊</span>
+            <h2 class="modal-title" data-i18n="modal.title">Traitement Terminé</h2>
+          </div>
+          <button id="btn-close-modal" class="modal-close-btn">&times;</button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="result-success-banner">
+            <div class="success-check">✓</div>
+            <p data-i18n="modal.success">Le fichier a été analysé et traité avec succès.</p>
+          </div>
+          
+          <div class="stats-grid">
+            <div class="stat-card total">
+              <span class="stat-value" id="stat-total">0</span>
+              <span class="stat-label" data-i18n="stat.total">Total</span>
+            </div>
+            <div class="stat-card valid">
+              <span class="stat-value" id="stat-valid">0</span>
+              <span class="stat-label" data-i18n="stat.valid">Valides</span>
+            </div>
+            <div class="stat-card invalid">
+              <span class="stat-value" id="stat-invalid">0</span>
+              <span class="stat-label" data-i18n="stat.invalid">Invalides</span>
+            </div>
+            <div class="stat-card interv">
+              <span class="stat-value" id="stat-intervenants">0</span>
+              <span class="stat-label" data-i18n="stat.intervenants">Intervenants</span>
+            </div>
+          </div>
+
+          <div class="intervenants-section">
+            <div class="intervenants-title" data-i18n="stat.sectionTitle">Onglets générés par intervenant</div>
+            <div id="intervenants-list" class="intervenants-list"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-reset" class="btn-action reset" data-i18n="btn.new">Nouveau</button>
+          <div class="footer-actions">
+            <button id="btn-open" class="btn-action secondary" data-i18n="btn.preview">Aperçu</button>
+            <button id="btn-save" class="btn-action primary" data-i18n="btn.save">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+
+  </div><!-- /app-body -->
+
+  <!-- ── Statusbar ──────────────────────────────────────────────────────── -->
+  <div id="statusbar">
+    <span class="status-dot"></span>
+    <span id="status-text" data-i18n="status.ready">Prêt</span>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ── Chatbot clearXBot ─────────────────────────────────────────────────── -->
+<div id="chatbot-btn" class="chatbot-btn" title="clearXBot">
+  <img src="../../assets/bot.jpg" alt="Bot" class="chatbot-btn-img">
+</div>
+
+<div id="chatbot-window" class="chatbot-window">
+  <div class="chatbot-header" id="chatbot-header">
+    <div class="chatbot-header-left">
+      <img src="../../assets/bot.jpg" alt="Bot" class="chatbot-header-avatar">
+      <span class="chatbot-header-title">clearXBot</span>
+    </div>
+    <div class="chatbot-header-actions">
+      <button id="chatbot-api-btn" class="chatbot-header-btn" title="Configurer la clé API">🔑</button>
+      <button id="chatbot-export-btn" class="chatbot-header-btn" title="Exporter l'historique">💾</button>
+      <button id="chatbot-close" class="chatbot-header-btn" title="Fermer">&times;</button>
+    </div>
+  </div>
+
+  <div class="chatbot-messages" id="chatbot-messages"></div>
+
+  <div class="chatbot-api-config" id="chatbot-api-config">
+    <input type="password" id="chatbot-api-input" placeholder="Entrez votre clé API Gemini" />
+    <button id="chatbot-api-save" class="chatbot-api-save-btn">Enregistrer</button>
+  </div>
+
+  <div class="chatbot-suggestions" id="chatbot-suggestions">
+    <button class="chatbot-chip" data-question="Quelles sont les regles de validation ?">Regles</button>
+    <button class="chatbot-chip" data-question="Comment ajouter une categorie ?">+ Categorie</button>
+    <button class="chatbot-chip" data-question="Comment modifier les parametres ?">Parametres</button>
+    <button class="chatbot-chip" data-question="Quels fichiers sont dans le projet ?">Fichiers</button>
+  </div>
+  <div class="chatbot-input-area">
+    <input type="text" id="chatbot-input" placeholder="Posez votre question sur ClearX..." autocomplete="off" />
+    <button id="chatbot-send" class="chatbot-send-btn" title="Envoyer">➤</button>
+  </div>
+</div>
+
+<script src="locales/fr.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/mg.js"></script>
+<script src="i18n.js"></script>
+<script src="utils/dom.js"></script>
+<script src="utils/format.js"></script>
+<script src="modules/theme.js"></script>
+<script src="modules/file-handling.js"></script>
+<script src="modules/settings.js"></script>
+<script src="modules/templates.js"></script>
+<script src="modules/history.js"></script>
+<script src="modules/processing.js"></script>
+<script src="app.js"></script>
+<script src="modules/chatbot.js"></script>
+</body>
+</html>

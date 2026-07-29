@@ -1,0 +1,7 @@
+node_modules
+dist
+*.xlsx
+*.xlsx#
+.env
+test
+regle.md
